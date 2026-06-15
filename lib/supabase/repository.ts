@@ -1,17 +1,27 @@
-// Supabase persistence stubs — replace with real implementation when Supabase is configured
+import { createClient } from './client'
 
-export async function saveCertification(
-  _systemName: string,
-  _tier: string
-): Promise<void> {
-  // TODO: persist to Supabase certifications table
+export async function saveDrillResult(drillType: string, systemName: string, accuracy: number, avgMs?: number) {
+  try {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return
+    await supabase.from('drill_results').insert({
+      user_id: user.id, drill_type: drillType, system_name: systemName, accuracy, avg_ms: avgMs
+    })
+  } catch {
+    // Silently fail when Supabase is not configured
+  }
 }
 
-export async function saveDrillResult(
-  _drillType: string,
-  _systemName: string,
-  _accuracy: number,
-  _avgMs: number
-): Promise<void> {
-  // TODO: persist to Supabase drill_results table
+export async function saveCertification(systemName: string, tier: string) {
+  try {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return
+    await supabase.from('certifications').upsert({
+      user_id: user.id, system_name: systemName, tier, earned_at: new Date().toISOString()
+    })
+  } catch {
+    // Silently fail when Supabase is not configured
+  }
 }
