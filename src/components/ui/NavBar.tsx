@@ -3,6 +3,7 @@ import Link from 'next/link'
 export function NavBar() {
   const links = [
     { href: '/play', label: 'Play' },
+    { href: '/autoplay', label: 'AI Play' },
     { href: '/train', label: 'Train' },
     { href: '/systems', label: 'Systems' },
     { href: '/stats', label: 'Stats' },
