@@ -3,22 +3,7 @@
 import Link from 'next/link'
 import { useAutoplayStore, AutoplaySpeed } from '@/store/autoplayStore'
 import { Hand, handTotal } from '@/lib/game/types'
-
-const SUIT_SYMBOL: Record<string, string> = {
-  clubs: '♣', diamonds: '♦', hearts: '♥', spades: '♠',
-}
-
-function CardText({ hand }: { hand: Hand }) {
-  const visible = hand.cards.filter(c => !c.isFaceDown)
-  const hidden = hand.cards.filter(c => c.isFaceDown)
-  if (hand.cards.length === 0) return <span className="text-white/40 text-lg">—</span>
-  return (
-    <span className="text-white text-xl font-mono tracking-wide">
-      {visible.map(c => `${c.rank}${SUIT_SYMBOL[c.suit] ?? c.suit}`).join(' ')}
-      {hidden.length > 0 && ' 🂠'.repeat(hidden.length)}
-    </span>
-  )
-}
+import { CardView } from '@/components/game/CardView'
 
 function SpeedButton({
   label, value, current, onClick,
@@ -80,23 +65,25 @@ export default function AutoplayPage() {
       </div>
 
       {/* Hands */}
-      <div className="w-full max-w-2xl bg-black/20 rounded-2xl p-6 mb-6 space-y-5">
-        {/* Dealer */}
-        <div className="flex items-center justify-between">
-          <span className="text-white/60 text-sm font-semibold uppercase tracking-wider w-20">Dealer</span>
-          <CardText hand={dealerHand} />
-          <span className="text-white/60 text-sm font-mono w-12 text-right">
-            {dealerHand.cards.length > 0 ? dealerTotal : ''}
-          </span>
+      <div className="w-full max-w-2xl bg-black/20 rounded-2xl p-6 mb-6 space-y-6">
+        <div>
+          <span className="text-white/40 text-xs tracking-widest uppercase mb-3 block">Dealer</span>
+          <div className="flex gap-2 flex-wrap">
+            {dealerHand.cards.length === 0
+              ? <div className="text-white/30 text-sm">—</div>
+              : dealerHand.cards.map(c => <CardView key={c.id} card={c} width={60} height={84} />)
+            }
+          </div>
         </div>
         <div className="border-t border-white/10" />
-        {/* Player */}
-        <div className="flex items-center justify-between">
-          <span className="text-white/60 text-sm font-semibold uppercase tracking-wider w-20">Player</span>
-          <CardText hand={playerHand} />
-          <span className="text-white/60 text-sm font-mono w-12 text-right">
-            {playerHand.cards.length > 0 ? playerTotal : ''}
-          </span>
+        <div>
+          <span className="text-white/40 text-xs tracking-widest uppercase mb-3 block">Player</span>
+          <div className="flex gap-2 flex-wrap">
+            {playerHand.cards.length === 0
+              ? <div className="text-white/30 text-sm">—</div>
+              : playerHand.cards.map(c => <CardView key={c.id} card={c} width={60} height={84} />)
+            }
+          </div>
         </div>
       </div>
 

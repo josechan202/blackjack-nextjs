@@ -1,6 +1,8 @@
 'use client'
 import { useEffect } from 'react'
 import { useFlashDrillStore } from '@/store/flashDrillStore'
+import { CardView } from '@/components/game/CardView'
+import { Rank, Suit } from '@/lib/game/types'
 
 export function FlashDrill() {
   const store = useFlashDrillStore()
@@ -24,9 +26,16 @@ export function FlashDrill() {
   return (
     <div className="flex flex-col items-center gap-8">
       {store.currentRank && (
-        <div className="w-28 h-40 bg-white rounded-xl shadow-xl flex items-center justify-center">
-          <span className="text-4xl font-bold text-gray-900">{store.currentRank}</span>
-        </div>
+        <CardView
+          card={{
+            rank: store.currentRank as Rank,
+            suit: Suit.Spades,
+            isFaceDown: false,
+            id: 'flash',
+          }}
+          width={100}
+          height={140}
+        />
       )}
       <p className="text-white/60">{store.shown}/{store.cardCount}</p>
       <div className="flex flex-wrap gap-3 justify-center">

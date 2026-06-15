@@ -10,31 +10,31 @@ export function CountHUD() {
   const { state: heat } = useHeatStore()
 
   return (
-    <div className="bg-black/80 rounded-xl p-3 text-xs w-48">
-      <p className="text-gray-400 text-[10px] mb-1">{engine.system.name}</p>
-      <div className="flex gap-3 mb-2">
+    <div className="w-64 bg-black/85 backdrop-blur rounded-2xl p-4 shadow-2xl border border-white/10">
+      <p className="text-gray-400 text-[10px] mb-2 uppercase tracking-widest">{engine.system.name}</p>
+      <div className="flex gap-4 mb-3">
         <div className="text-center">
-          <p className="text-gray-500 text-[9px]">RC</p>
-          <p className="text-cyan-400 text-lg font-bold">
+          <p className="text-gray-500 text-[9px] uppercase tracking-wider mb-0.5">RC</p>
+          <p className="text-cyan-400 text-3xl font-black">
             {engine.runningCount >= 0 ? '+' : ''}{engine.runningCount}
           </p>
         </div>
         {overlayMode === 'beginner' && (
           <>
             <div className="text-center">
-              <p className="text-gray-500 text-[9px]">TC</p>
-              <p className="text-green-400 text-lg font-bold">{engine.trueCount.toFixed(1)}</p>
+              <p className="text-gray-500 text-[9px] uppercase tracking-wider mb-0.5">TC</p>
+              <p className="text-green-400 text-2xl font-bold">{engine.trueCount.toFixed(1)}</p>
             </div>
             <div className="text-center">
-              <p className="text-gray-500 text-[9px]">Decks</p>
-              <p className="text-orange-400 text-lg font-bold">{engine.decksRemaining.toFixed(1)}</p>
+              <p className="text-gray-500 text-[9px] uppercase tracking-wider mb-0.5">Decks</p>
+              <p className="text-orange-400 text-2xl font-bold">{engine.decksRemaining.toFixed(1)}</p>
             </div>
           </>
         )}
       </div>
       {overlayMode === 'beginner' && (
         <>
-          <p className={`text-[10px] mb-1 ${engine.estimatedEV >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+          <p className={`text-[10px] mb-2 ${engine.estimatedEV >= 0 ? 'text-green-400' : 'text-red-400'}`}>
             EV: {(engine.estimatedEV * 100).toFixed(2)}%
           </p>
           <RankDistribution engine={engine} />
@@ -52,7 +52,7 @@ function RankDistribution({ engine }: { engine: CountingEngine }) {
   ]
   const max = engine.deckCount * 4
   return (
-    <div className="flex gap-0.5 mb-1">
+    <div className="flex gap-0.5 mb-2">
       {ranks.map(r => {
         const count = engine.rankCounts[r] ?? max
         const ratio = count / max
@@ -60,10 +60,10 @@ function RankDistribution({ engine }: { engine: CountingEngine }) {
           <div key={r} className="flex flex-col items-center">
             <span className="text-[7px] text-white">{count}</span>
             <div
-              className="w-3.5 h-5 rounded-sm"
+              className="w-5 h-8 rounded-sm"
               style={{ background: `hsl(${ratio * 120}, 70%, 50%)` }}
             />
-            <span className="text-[7px] text-gray-500">{r}</span>
+            <span className="text-[9px] text-gray-500">{r}</span>
           </div>
         )
       })}
@@ -72,21 +72,25 @@ function RankDistribution({ engine }: { engine: CountingEngine }) {
 }
 
 function HeatBar({ heat }: { heat: HeatState }) {
-  const color =
-    heat.level < 50 ? 'bg-green-500' : heat.level < 80 ? 'bg-orange-500' : 'bg-red-500'
   return (
     <div>
-      <div className="flex items-center gap-1 mb-0.5">
+      <div className="flex items-center gap-1 mb-1">
         <span className="text-[9px] text-gray-400">Heat: {heat.level}</span>
       </div>
-      <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+      <div
+        className="relative w-full h-2.5 rounded-full overflow-hidden"
+        style={{ background: 'linear-gradient(to right, #22c55e 0%, #eab308 50%, #ef4444 100%)' }}
+      >
         <div
-          className={`h-full ${color} rounded-full transition-all`}
-          style={{ width: `${heat.level}%` }}
+          className="absolute top-0 h-full w-1 bg-white/80 rounded-full -translate-x-1/2 transition-all"
+          style={{ left: `${heat.level}%` }}
         />
       </div>
       {heat.pitBossWatching && (
-        <p className="text-orange-400 text-[8px] mt-0.5">Pit boss watching</p>
+        <p className="text-orange-400 text-xs mt-1">⚠ Pit boss watching</p>
+      )}
+      {heat.shuffleUpForced && (
+        <p className="text-red-400 text-xs mt-1">🔀 Shuffle up</p>
       )}
     </div>
   )
